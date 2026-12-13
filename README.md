@@ -310,3 +310,8 @@ If you would like a new API call, make a PR with the following criteria:
 * Add the relevant documentation to [docs/api.md](./docs/api.md), including any edge cases and
     important implementation details.
 * Attempt to match the code style of the project.
+
+## License
+
+Upstream's code is [GPL-3.0](LICENSE). AnkiQuest's additions are
+[AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt); [NOTICE](NOTICE) lists them.
