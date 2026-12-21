@@ -11,6 +11,7 @@ import android.net.Uri;
 import org.ankiquest.ankiconnectandroid.ankidroid_api.FlashCardsContract;
 import org.ankiquest.ankiconnectandroid.flashcard_app.FlashcardApp;
 import org.ankiquest.ankiconnectandroid.flashcard_app.FlashcardApps;
+import org.ankiquest.ankiconnectandroid.flashcard_app.FlashcardAppRequest;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,15 +36,22 @@ public class ProviderApi {
 
     private final Context context;
     private final ContentResolver resolver;
+    private final FlashcardAppRequest request;
 
     public ProviderApi(Context context) {
         this.context = context.getApplicationContext();
         this.resolver = this.context.getContentResolver();
+        this.request = new FlashcardAppRequest(() -> FlashcardApps.require(this.context));
+    }
+
+    /** Bind the request before any of its provider-dependent work, including downloads. */
+    public void requireProvider() {
+        request.require();
     }
 
     /** Package of the flashcard app to talk to, checked on every call. */
     public String packageName() {
-        return FlashcardApps.require(context).packageName;
+        return request.require().packageName;
     }
 
     public Uri notesUri() {
@@ -54,8 +62,8 @@ public class ProviderApi {
         return uri(NOTES_V2);
     }
 
-    public Uri mediaUri() {
-        return uri(MEDIA);
+    public Uri mediaUriForMutation() {
+        return mutationUri(MEDIA);
     }
 
     public Long addNote(long modelId, long deckId, String[] fields, Set<String> tags) {
@@ -66,13 +74,14 @@ public class ProviderApi {
             values.put(FlashCardsContract.Note.TAGS, String.join(TAG_SEPARATOR, tags));
         }
 
-        Uri noteUri = resolver.insert(notesUri(), values);
+        Uri noteUri = resolver.insert(mutationUri(NOTES), values);
         if (noteUri == null) {
             return null;
         }
 
         // Move the new note's cards to the requested deck
         Uri cardsUri = Uri.withAppendedPath(noteUri, CARDS);
+        request.require();
         Cursor cursor = resolver.query(cardsUri, null, null, null, null);
         if (cursor == null) {
             return null;
@@ -82,6 +91,7 @@ public class ProviderApi {
                 String ord = cursor.getString(cursor.getColumnIndexOrThrow(FlashCardsContract.Card.CARD_ORD));
                 ContentValues cardValues = new ContentValues();
                 cardValues.put(FlashCardsContract.Card.DECK_ID, deckId);
+                request.requireForMutation();
                 resolver.update(Uri.withAppendedPath(cardsUri, ord), cardValues, null, null);
             }
         }
@@ -104,7 +114,7 @@ public class ProviderApi {
     }
 
     public boolean updateNoteFields(long noteId, String[] fields) {
-        Uri noteUri = Uri.withAppendedPath(notesUri(), Long.toString(noteId));
+        Uri noteUri = Uri.withAppendedPath(mutationUri(NOTES), Long.toString(noteId));
         ContentValues values = new ContentValues();
         values.put(FlashCardsContract.Note.FLDS, String.join(FIELD_SEPARATOR, fields));
 
@@ -168,7 +178,14 @@ public class ProviderApi {
     }
 
     private Uri uri(String path) {
-        FlashcardApp app = FlashcardApps.require(context);
+        return uri(request.require(), path);
+    }
+
+    private Uri mutationUri(String path) {
+        return uri(request.requireForMutation(), path);
+    }
+
+    private static Uri uri(FlashcardApp app, String path) {
         return Uri.parse("content://" + app.authority + "/" + path);
     }
 

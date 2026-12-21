@@ -41,7 +41,29 @@ public class AnkiAPIRouting {
     }
 
     private String findRoute(JsonObject raw_json) throws Exception {
-        switch (Parser.get_action(raw_json)) {
+        String action = Parser.get_action(raw_json);
+        // Version and unknown actions do not need a flashcard app. A multi request binds on
+        // its first provider-dependent action, and every later action shares that selection.
+        switch (action) {
+            case "deckNames":
+            case "deckNamesAndIds":
+            case "modelNames":
+            case "modelNamesAndIds":
+            case "modelFieldNames":
+            case "findNotes":
+            case "guiBrowse":
+            case "canAddNotes":
+            case "canAddNotesWithErrorDetail":
+            case "addNote":
+            case "updateNoteFields":
+            case "storeMediaFile":
+            case "notesInfo":
+                integratedAPI.requireProvider();
+                break;
+            default:
+                break;
+        }
+        switch (action) {
             case "version":
                 return version();
             case "deckNames":

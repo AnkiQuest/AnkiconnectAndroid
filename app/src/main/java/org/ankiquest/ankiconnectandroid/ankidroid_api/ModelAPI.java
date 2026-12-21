@@ -9,7 +9,11 @@ public class ModelAPI {
     private final ProviderApi api;
 
     public ModelAPI(Context context) {
-        api = new ProviderApi(context);
+        this(new ProviderApi(context));
+    }
+
+    ModelAPI(ProviderApi api) {
+        this.api = api;
     }
 
     public String[] modelNames() throws Exception {
