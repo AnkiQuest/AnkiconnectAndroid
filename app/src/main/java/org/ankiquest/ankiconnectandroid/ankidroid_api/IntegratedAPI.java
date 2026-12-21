@@ -34,12 +34,16 @@ public class IntegratedAPI {
     public IntegratedAPI(Context context) {
         this.context = context;
 
-        deckAPI = new DeckAPI(context);
-        modelAPI = new ModelAPI(context);
-        noteAPI = new NoteAPI(context);
-        mediaAPI = new MediaAPI(context);
-
         api = new ProviderApi(context);
+        deckAPI = new DeckAPI(api);
+        modelAPI = new ModelAPI(api);
+        noteAPI = new NoteAPI(context, api);
+        mediaAPI = new MediaAPI(context, api);
+    }
+
+    /** Capture the provider for this request before doing any provider-dependent work. */
+    public void requireProvider() {
+        api.requireProvider();
     }
 
     public static void authenticate(Activity activity, FlashcardApp app) {

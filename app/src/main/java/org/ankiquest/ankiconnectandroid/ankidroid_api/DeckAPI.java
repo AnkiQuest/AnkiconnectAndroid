@@ -9,7 +9,11 @@ public class DeckAPI {
     private final ProviderApi api;
 
     public DeckAPI(Context context) {
-        api = new ProviderApi(context);
+        this(new ProviderApi(context));
+    }
+
+    DeckAPI(ProviderApi api) {
+        this.api = api;
     }
 
     public String[] deckNames() throws Exception {

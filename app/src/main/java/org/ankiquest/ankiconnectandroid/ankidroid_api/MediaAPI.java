@@ -24,8 +24,12 @@ public class MediaAPI {
     private final ProviderApi api;
 
     public MediaAPI(Context context) {
+        this(context, new ProviderApi(context));
+    }
+
+    MediaAPI(Context context, ProviderApi api) {
         this.context = context;
-        api = new ProviderApi(context);
+        this.api = api;
     }
 
     /**
@@ -54,7 +58,7 @@ public class MediaAPI {
         contentValues.put(FlashCardsContract.AnkiMedia.PREFERRED_NAME, lastPathSegment.replaceAll("\\..*", ""));
 
         ContentResolver contentResolver = context.getContentResolver();
-        Uri returnUri = contentResolver.insert(api.mediaUri(), contentValues);
+        Uri returnUri = contentResolver.insert(api.mediaUriForMutation(), contentValues);
 
 //        Remove temporary file
         file.deleteOnExit();

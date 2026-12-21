@@ -20,9 +20,13 @@ public class NoteAPI {
     private static final String[] NOTES_INFO_PROJECTION = {FlashCardsContract.Note._ID, FlashCardsContract.Note.MID, FlashCardsContract.Note.TAGS, FlashCardsContract.Note.FLDS};
 
     public NoteAPI(Context context) {
+        this(context, new ProviderApi(context));
+    }
+
+    NoteAPI(Context context, ProviderApi api) {
         this.context = context;
         this.resolver = context.getContentResolver();
-        api = new ProviderApi(context);
+        this.api = api;
     }
 
     static String escapeQueryStr(String s) {
